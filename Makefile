@@ -1,4 +1,4 @@
-.PHONY: vet build test-short test-e2e test-e2e-01 test-e2e-02 test-e2e-03 test-e2e-04 test-e2e-race test-e2e-cover clean
+.PHONY: vet build test-short test-e2e test-e2e-01 test-e2e-02 test-e2e-03 test-e2e-04 test-e2e-05 test-e2e-race test-e2e-cover clean
 
 vet:
 	go vet ./...
@@ -25,8 +25,11 @@ test-e2e-03:
 test-e2e-04:
 	go test -v -count=1 ./e2e/04-container-wiremock
 
+test-e2e-05:
+	go test -v -count=1 ./e2e/05-inprocess-openapistub-godog
+
 test-e2e-race:
-	go test -race -count=1 ./e2e/01-inprocess-gostub ./e2e/02-inprocess-openapistub
+	go test -race -count=1 ./e2e/01-inprocess-gostub ./e2e/02-inprocess-openapistub ./e2e/05-inprocess-openapistub-godog
 
 test-e2e-cover:
 	rm -rf .coverage/e2e

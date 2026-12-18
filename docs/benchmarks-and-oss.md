@@ -31,6 +31,7 @@
 | **Template DB cloning (`CREATE DATABASE ... TEMPLATE`)** | `pgtestdb`, Ory, CockroachDB |
 | **Go `httptest` / `httprr` downstream stubs** | Go stdlib, Prometheus, Grafana, Tailscale |
 | **OpenAPI contract validation** | `kin-openapi` / `oapi-codegen` validation harnesses |
+| **Gherkin / Go-native BDD authoring** | `cucumber/godog` (`hyperledger/aries-framework-go`), `onsi/ginkgo` (`kubernetes/kubernetes`, `cert-manager`) — see [Gherkin & BDD E2E Testing in Go](gherkin-and-bdd.md) |
 
 ---
 
@@ -51,6 +52,7 @@ Measured on **macOS arm64 + Rancher Desktop `29.9.2`** with warm images (`TESTCO
 | `e2e/02-inprocess-openapistub` | `TestInProcessOpenAPIStub` (4 scenarios) + `TestOpenAPIStubCatchesContractViolation` (2 subtests) | `2.053s` (`1.14s` + `0.00s`) |
 | `e2e/03-binary-gostub` | `TestBinaryE2E` (4 scenarios) + `TestBinaryLifecycle` (2 subtests) | `4.547s` (`2.11s` + `1.90s`) |
 | `e2e/04-container-wiremock` | `TestContainerWireMock` (4 scenarios) | `5.178s` (`4.00s` test body) |
+| `e2e/05-inprocess-openapistub-godog` | `TestInProcessOpenAPIStubGodog` (4 Gherkin scenarios / 14 steps) + `TestOpenAPIStubCatchesContractViolation` (2 subtests) | `1.622s` (`1.25s` test body; `3.030s` with `-race`) |
 
 **`GOCOVERDIR` Binary E2E Coverage (`make test-e2e-cover`, running `TestBinaryE2E` alone):** `76.2%` total (`cmd/api` `71.4%`, `internal/httpapi` `82.7%`, `internal/orders` `80.8%`, `internal/postgres` `72.7%`, `internal/restaurant` `78.3%`, `internal/server` `72.0%`).
 

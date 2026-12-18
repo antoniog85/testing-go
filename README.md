@@ -1,11 +1,12 @@
 # Go End-to-End Testing Strategies Lab
 
-This repository compares **4 curated, self-contained Go E2E testing approaches** side-by-side against one minimal Food Ordering API (`POST /v1/orders` sends a `meal` to a downstream restaurant service, stores `(order_id, meal)` in PostgreSQL, and serves `GET /v1/orders/{orderID}`) with **zero test-only production code**:
+This repository compares **5 curated, self-contained Go E2E testing approaches** side-by-side against one minimal Food Ordering API (`POST /v1/orders` sends a `meal` to a downstream restaurant service, stores `(order_id, meal)` in PostgreSQL, and serves `GET /v1/orders/{orderID}`) with **zero test-only production code** (`01`–`04` vary the SUT boundary and downstream stubbing, while `05` varies the test-authoring axis on top of `02`'s stack):
 
 1. **[01-inprocess-gostub](e2e/01-inprocess-gostub/README.md)** — In-process `server.Start` on `127.0.0.1:0` + programmable `httptest.NewServer`
 2. **[02-inprocess-openapistub](e2e/02-inprocess-openapistub/README.md)** — In-process `server.Start` + `kin-openapi` contract-validated stub
 3. **[03-binary-gostub](e2e/03-binary-gostub/README.md)** — Out-of-process compiled binary (`go build -cover` + `GOCOVERDIR` + `SIGTERM`) + `httptest.NewServer`
 4. **[04-container-wiremock](e2e/04-container-wiremock/README.md)** — Containerized API (`Dockerfile`) + WireMock + PostgreSQL on a shared Docker network
+5. **[05-inprocess-openapistub-godog](e2e/05-inprocess-openapistub-godog/README.md)** — In-process `server.Start` + `OpenAPIStub` + declarative Gherkin specs (`cucumber/godog`)
 
 ```mermaid
 flowchart LR
@@ -15,7 +16,7 @@ flowchart LR
 ```
 
 **Design trade-offs and non-goals:**
-- **Self-contained recipes, shared contract:** Each numbered folder owns its full SUT launcher, stub implementation, and approach-specific tests, while sharing only the 4-scenario black-box HTTP suite ([e2e/suite/suite.go](e2e/suite/suite.go)) and Postgres helper ([e2e/testpg/postgres.go](e2e/testpg/postgres.go)).
+- **Self-contained recipes, shared contract:** Recipes `01`–`04` own their full SUT launcher, stub implementation, and approach-specific tests while sharing the 4-scenario black-box HTTP suite ([e2e/suite/suite.go](e2e/suite/suite.go)); recipe `05` mirrors `02`'s SUT and stub stack with declarative `.feature` specs via `godog`; all 5 share the Postgres helper ([e2e/testpg/postgres.go](e2e/testpg/postgres.go)).
 - **Pure black-box verification:** Tests verify Postgres persistence strictly through `POST /v1/orders` and `GET /v1/orders/{orderID}` (zero SQL queries in `e2e/`).
 - **Zero test-only seams:** No `testing.Testing()`, fake clocks, SQL driver mocks, or test flags exist in `cmd/` or `internal/`.
 
@@ -30,14 +31,14 @@ flowchart LR
 
 ### Setup & Run
 
-1. Run static checks and fast non-Docker tests (compiles all 4 recipe packages and runs OpenAPI contract validation checks):
+1. Run static checks and fast non-Docker tests (compiles all 5 recipe packages and runs OpenAPI contract validation checks):
 
 ```bash
 make vet
 make test-short
 ```
 
-2. Run all 4 E2E recipe packages (starts PostgreSQL, WireMock, and builds the API container via Testcontainers):
+2. Run all 5 E2E recipe packages (starts PostgreSQL, WireMock, and builds the API container via Testcontainers):
 
 ```bash
 make test-e2e
@@ -45,7 +46,7 @@ make test-e2e
 
 ### Verify It Works
 
-`make test-short` exits `0` with `TestOpenAPIStubCatchesContractViolation` passing and Docker-backed tests skipped. `make test-e2e` exits `0` after running all 4 recipe suites (`TestInProcessGoStub`, `TestInProcessOpenAPIStub`, `TestBinaryE2E`, `TestBinaryLifecycle`, `TestContainerWireMock`) plus `TestOpenAPIStubCatchesContractViolation`.
+`make test-short` exits `0` with `TestOpenAPIStubCatchesContractViolation` passing and Docker-backed tests skipped. `make test-e2e` exits `0` after running all 5 recipe suites (`TestInProcessGoStub`, `TestInProcessOpenAPIStub`, `TestBinaryE2E`, `TestBinaryLifecycle`, `TestContainerWireMock`, `TestInProcessOpenAPIStubGodog`) plus `TestOpenAPIStubCatchesContractViolation`.
 
 ---
 
@@ -58,6 +59,7 @@ make test-e2e-01   # 01-inprocess-gostub
 make test-e2e-02   # 02-inprocess-openapistub
 make test-e2e-03   # 03-binary-gostub
 make test-e2e-04   # 04-container-wiremock
+make test-e2e-05   # 05-inprocess-openapistub-godog
 ```
 
 ### Run the Race Detector on In-Process Suites
@@ -87,6 +89,7 @@ TEST_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/orders?sslmode=di
 ## Reference
 
 - Documentation index & recommended strategy: [docs/README.md](docs/README.md)
+- Gherkin & BDD E2E authoring trade-offs in Go: [docs/gherkin-and-bdd.md](docs/gherkin-and-bdd.md)
 - Industry standards & measured benchmarks: [docs/benchmarks-and-oss.md](docs/benchmarks-and-oss.md)
 - Shared black-box HTTP suite & stub contract: [e2e/suite/suite.go](e2e/suite/suite.go), [e2e/suite/stub.go](e2e/suite/stub.go)
 - PostgreSQL test helper: [e2e/testpg/postgres.go](e2e/testpg/postgres.go)
