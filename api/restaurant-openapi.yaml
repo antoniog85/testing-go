@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: Downstream Restaurant API
+  version: 1.0.0
+  description: Downstream restaurant service queried by the Food Ordering API.
+paths:
+  /restaurant/v1/orders:
+    post:
+      summary: Place a meal order with the restaurant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRequest"
+      responses:
+        "200":
+          description: Order accepted by the restaurant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "500":
+          description: Internal restaurant error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Restaurant temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    OrderRequest:
+      type: object
+      required:
+        - meal
+      properties:
+        meal:
+          type: string
+          minLength: 1
+    OrderResponse:
+      type: object
+      required:
+        - order_id
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
